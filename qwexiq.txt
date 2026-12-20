@@ -1,0 +1,113 @@
+-- TGK QWEX | AMVGG TRADE CALCULATOR
+-- Local visual calculator for Adopt Me
+
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "TGK_QWEX_AMVGG"
+gui.ResetOnSpawn = false
+gui.Parent = player:WaitForChild("PlayerGui")
+
+local pets = {
+    ["Crocodile"] = 15,
+    ["Aussie Egg"] = 8,
+    ["Frost Dragon"] = 100,
+    ["Owl"] = 80,
+    ["Parrot"] = 65,
+    ["Turtle"] = 25,
+    ["Kangaroo"] = 22,
+    ["Cow"] = 18
+}
+
+local blue = Color3.fromRGB(25, 115, 220)
+local dark = Color3.fromRGB(15, 25, 50)
+local white = Color3.fromRGB(255,255,255)
+
+local main = Instance.new("Frame", gui)
+main.Size = UDim2.fromOffset(370, 340)
+main.Position = UDim2.new(0.5,-185,0.5,-170)
+main.BackgroundColor3 = dark
+
+local corner = Instance.new("UICorner",main)
+corner.CornerRadius = UDim.new(0,14)
+
+local function label(parent,text,size,pos,color)
+    local l = Instance.new("TextLabel",parent)
+    l.Size = size
+    l.Position = pos
+    l.BackgroundTransparency = 1
+    l.Text = text
+    l.TextColor3 = color or white
+    l.TextScaled = true
+    l.Font = Enum.Font.GothamBold
+    return l
+end
+
+label(main,"TGK QWEX | AMVGG",UDim2.new(1,0,0,35),UDim2.new(),blue)
+
+local left = label(main,"YOU: 0",UDim2.new(.5,0,0,30),UDim2.new(0,0,0,40))
+local right = label(main,"THEM: 0",UDim2.new(.5,0,0,30),UDim2.new(.5,0,0,40))
+
+local totalYou = 0
+local totalThem = 0
+
+local function update()
+    left.Text = "YOU: "..totalYou
+    right.Text = "THEM: "..totalThem
+
+    local result = "FAIR"
+    if totalYou > totalThem then
+        result = "LOSE"
+    elseif totalYou < totalThem then
+        result = "WIN"
+    end
+
+    label(main,"YOU GIVE: "..totalYou.." | "..result.." | "..totalThem,
+        UDim2.new(1,0,0,35),UDim2.new(0,0,0,265),blue)
+end
+
+local function addPet(name, value, side)
+    local b = Instance.new("TextButton",main)
+    b.Size = UDim2.fromOffset(155,30)
+    b.BackgroundColor3 = blue
+    b.TextColor3 = white
+    b.TextScaled = true
+    b.Font = Enum.Font.GothamBold
+    b.Text = name.." +"..value
+
+    local count = 0
+    b.Position = UDim2.new(side == "you" and 0 or .5,5,
+        0,80 + count*35)
+
+    b.MouseButton1Click:Connect(function()
+        if side == "you" then
+            totalYou += value
+        else
+            totalThem += value
+        end
+        update()
+    end)
+end
+
+local y = 0
+for name,value in pairs(pets) do
+    local b = Instance.new("TextButton",main)
+    b.Size = UDim2.fromOffset(170,25)
+    b.Position = UDim2.fromOffset(10,80+y*27)
+    b.BackgroundColor3 = blue
+    b.TextColor3 = white
+    b.TextScaled = true
+    b.Text = name.." | "..value
+
+    b.MouseButton1Click:Connect(function()
+        totalYou += value
+        update()
+    end)
+    y += 1
+end
+
+label(main,"Pet list = YOU  |  Add code for THEM",
+    UDim2.new(1,0,0,25),UDim2.new(0,0,0,240),white)
+
+update()
